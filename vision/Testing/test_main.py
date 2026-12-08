@@ -68,7 +68,9 @@ class GeminiIntegrationTests(unittest.TestCase):
         self.assertNotIn("test-key", request.data.decode())
 
     def test_missing_api_key_fails_before_network_request(self):
-        with patch.dict(os.environ, {}, clear=True):
+        with patch.dict(os.environ, {}, clear=True), patch.object(
+            gemini_backend, "ENV_FILE", str(Path(self.directory.name) / "none.env")
+        ):
             with patch.object(gemini_backend, "urlopen") as call:
                 with self.assertRaisesRegex(
                     main.DescriptionGenerationError, "GEMINI_API_KEY"
@@ -280,6 +282,14 @@ class GeminiIntegrationTests(unittest.TestCase):
         self.assertIn('"graffiti"', gemini_backend.PROMPT)
         self.assertIn('"litter"', gemini_backend.PROMPT)
         self.assertEqual(gemini_backend.GENERATION_SETTINGS["responseMimeType"], "application/json")
+    def test_api_key_comes_from_env_var_then_env_file(self):
+        env_file = Path(self.directory.name) / ".env"
+        env_file.write_text('# comment\nGEMINI_API_KEY="file-key"\n')
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(gemini_backend.load_api_key(str(env_file)), "file-key")
+            self.assertEqual(gemini_backend.load_api_key(str(env_file) + ".missing"), "")
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "env-key"}, clear=True):
+            self.assertEqual(gemini_backend.load_api_key(str(env_file)), "env-key")
 
 if __name__ == "__main__":
     unittest.main()

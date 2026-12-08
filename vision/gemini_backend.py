@@ -185,11 +185,35 @@ def _generate_caption_for_model(
     return caption
 
 
+ENV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+
+
+def load_api_key(env_file: str | None = None) -> str:
+    """Return GEMINI_API_KEY from the environment, else from vision/.env.
+
+    vision/.env is git-ignored. It holds one line: GEMINI_API_KEY=your-key
+    """
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if api_key:
+        return api_key
+    try:
+        with open(env_file or ENV_FILE, encoding="utf-8") as handle:
+            for line in handle:
+                name, _, value = line.strip().partition("=")
+                if name.strip() == "GEMINI_API_KEY":
+                    return value.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ""
+
+
 def generate_caption_with_model(image: Image.Image) -> tuple[str, str]:
     """Generate a caption, falling back after retryable primary-model errors."""
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    api_key = load_api_key()
     if not api_key:
-        raise GeminiAPIError("GEMINI_API_KEY environment variable is not set.")
+        raise GeminiAPIError(
+            "GEMINI_API_KEY is not set (export it, or put it in vision/.env)."
+        )
 
     image_buffer = io.BytesIO()
     image.save(image_buffer, format="JPEG", quality=90)
