@@ -1,9 +1,8 @@
 import Foundation
 
 /// Backends that `vision/main.py` (Tim's branch) accepts with `--model`.
-/// Gemini needs `GEMINI_API_KEY` in the app's environment
-/// (Product > Scheme > Edit Scheme > Run > Environment Variables) and sends
-/// the photo to Google.
+/// Gemini needs a key in `vision/.env` (git-ignored) or `GEMINI_API_KEY`,
+/// and sends the photo to Google.
 enum VisionModel: String, CaseIterable, Identifiable {
     case gemini
 
@@ -40,9 +39,9 @@ enum VisionError: LocalizedError {
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Runs the team's Python vision prototype (`vision/main.py`) on this Mac.
-/// The photo stays on this Mac; only the returned text is used, as an
-/// editable suggestion.
+/// Runs Tim's Python helper (`vision/main.py`) on this Mac. It sends the photo
+/// to Google's Gemini API (key from `GEMINI_API_KEY` or `vision/.env`); only
+/// the returned text is used, as an editable suggestion.
 final class VisionJob {
     private var process: Process?
     private let lock = NSLock()
