@@ -1,0 +1,2 @@
+The word "REAX" is spray-painted on a wall.
+Result saved to /workspaces/team_2/Testing/Outputs/smolvlm2_close-up_graffiti_2gncnyys/result.json

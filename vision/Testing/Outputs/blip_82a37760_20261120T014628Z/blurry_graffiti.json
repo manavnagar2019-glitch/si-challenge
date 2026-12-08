@@ -1,0 +1,28 @@
+{
+  "vlm": {
+    "description": "a sign on a brick wall with graffiti written on it"
+  },
+  "diagnostics": {
+    "model": "Salesforce/blip-image-captioning-base",
+    "model_revision": "82a37760796d32b1411fe092ab5d4e227313294b",
+    "image_width": 1408,
+    "image_height": 768,
+    "generation_settings": {
+      "max_length": 50,
+      "min_length": 10,
+      "num_beams": 5
+    },
+    "evaluation": {
+      "case_id": "blurry_graffiti",
+      "original_image": "Testing/Images/blurry_graffiti.jpg",
+      "python_version": "3.14.2",
+      "package_versions": {
+        "Pillow": "13.0.0",
+        "torch": "2.15.0+cu132",
+        "transformers": "5.23.0"
+      },
+      "processing_time_seconds": 4.585,
+      "model_initialization_included": false
+    }
+  }
+}

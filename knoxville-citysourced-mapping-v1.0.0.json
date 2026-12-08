@@ -1,0 +1,555 @@
+{
+  "version": "1.0.0",
+  "endpoints": {
+    "submit": {
+      "method": "POST",
+      "url": "https://api.citysourced.com/2_0/widget/servicerequests",
+      "evidence": "source-derived; not end-to-end tested",
+      "bodyFormat": "JSON-serialized object",
+      "contentTypeNote": "Captured wrapper sets text/plain; do not infer application/json from the body shape."
+    },
+    "contact": {
+      "method": "POST",
+      "url": "https://api.citysourced.com/2_0/widget/contact",
+      "evidence": "source-derived; not end-to-end tested",
+      "bodyKeys": [
+        "NameFirst",
+        "NameLast",
+        "Email",
+        "Telephone"
+      ],
+      "sideEffectWarning": "Guest Contact Details Continue can create a contact before final Submit."
+    },
+    "media": {
+      "method": "POST",
+      "url": "https://api.citysourced.com/2_0/widget/servicerequests/media",
+      "evidence": "source-derived; no upload tested",
+      "bodyFormat": "multipart/form-data",
+      "fields": {
+        "json": {
+          "type": "string",
+          "literal": "{\"ObjectType\": \"ServiceRequest\"}"
+        },
+        "file": {
+          "type": "File",
+          "description": "Selected file; browser supplies multipart boundary."
+        }
+      },
+      "responseUrlPath": "Results.Url"
+    },
+    "launch": {
+      "method": "POST",
+      "url": "https://api.citysourced.com/2_0/widget/launch",
+      "evidence": "browser-observed",
+      "bodyKeys": [
+        "DeviceType",
+        "DeviceModel",
+        "DeviceUniqueId",
+        "DeviceOsVersion"
+      ]
+    },
+    "reportingItems": {
+      "method": "GET",
+      "urlTemplate": "https://api.citysourced.com/2_0/widget/reporting/items/{requestTypeId}",
+      "evidence": "browser-observed"
+    },
+    "reverseGeocode": {
+      "method": "GET",
+      "url": "https://api.citysourced.com/2_0/widget/reverse-geocode",
+      "evidence": "browser-observed",
+      "query": {
+        "json": "JSON.stringify({Location: {X: longitude, Y: latitude}})"
+      }
+    },
+    "validateLocation": {
+      "method": "GET",
+      "urlTemplate": "https://api.citysourced.com/2_0/widget/reporting/items/{requestTypeId}/validate",
+      "evidence": "browser-observed",
+      "query": {
+        "json": "JSON.stringify({Location: {X: longitude, Y: latitude}})"
+      }
+    }
+  },
+  "categories": {
+    "Graffiti Complaint": {
+      "label": "Graffiti Complaint",
+      "requestTypeId": 1046187,
+      "allowsAnonymous": true,
+      "requiresLocation": true,
+      "requiresMedia": false,
+      "locationType": 20,
+      "evidence": "Captured launch configuration, category schema response, and browser steps 1–4.",
+      "fields": [
+        {
+          "id": 1048866,
+          "label": "Where is the graffiti located?",
+          "type": "DropDownList",
+          "required": true,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1048867,
+              "label": "City Property"
+            },
+            {
+              "id": 1048868,
+              "label": "City Signs/Meters"
+            },
+            {
+              "id": 1048869,
+              "label": "City Traffic Lights/Poles/Boxes"
+            },
+            {
+              "id": 1048870,
+              "label": "TDOT State Property/Interstate"
+            },
+            {
+              "id": 1048871,
+              "label": "Railroad/Trestle"
+            },
+            {
+              "id": 1048872,
+              "label": "US Post Office"
+            },
+            {
+              "id": 1048873,
+              "label": "Unknown"
+            }
+          ]
+        },
+        {
+          "id": 1046129,
+          "label": "Description:",
+          "type": "TextArea",
+          "required": true,
+          "hintText": "",
+          "multiple": false,
+          "options": [],
+          "sourcePath": "vlm.description"
+        }
+      ],
+      "notices": [
+        {
+          "id": 1048864,
+          "text": "The City doesn't remove graffiti on private property.",
+          "isUserInput": false,
+          "emitAsAnswer": false
+        }
+      ]
+    },
+    "Litter": {
+      "label": "Litter",
+      "requestTypeId": 1063426,
+      "allowsAnonymous": false,
+      "requiresLocation": true,
+      "requiresMedia": false,
+      "locationType": 20,
+      "evidence": "Captured launch configuration, category schema response, and browser steps 1–4.",
+      "fields": [
+        {
+          "id": 1063429,
+          "label": "Where is the litter located?",
+          "type": "DropDownList",
+          "required": false,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1063430,
+              "label": "Along the Street"
+            },
+            {
+              "id": 1063431,
+              "label": "City Park"
+            },
+            {
+              "id": 1063432,
+              "label": "Interstate"
+            },
+            {
+              "id": 1063433,
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "id": 1063434,
+          "label": "If park, is the trash barrel damaged, missing, or overflowing?",
+          "type": "DropDownList",
+          "required": false,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1063435,
+              "label": "Damaged"
+            },
+            {
+              "id": 1063436,
+              "label": "Just litter, barrel status unknown"
+            },
+            {
+              "id": 1063437,
+              "label": "Overflowing"
+            },
+            {
+              "id": 1063438,
+              "label": "Missing"
+            }
+          ]
+        },
+        {
+          "id": 1046129,
+          "label": "Description:",
+          "type": "TextArea",
+          "required": true,
+          "hintText": "",
+          "multiple": false,
+          "options": [],
+          "sourcePath": "vlm.description"
+        }
+      ],
+      "notices": []
+    },
+    "Lot Complaint Overgrown/Trash": {
+      "label": "Lot Complaint Overgrown/Trash",
+      "requestTypeId": 1046182,
+      "allowsAnonymous": true,
+      "requiresLocation": true,
+      "requiresMedia": false,
+      "locationType": 20,
+      "evidence": "Captured launch configuration, category schema response, and browser steps 1–4.",
+      "fields": [
+        {
+          "id": 1046225,
+          "label": "Complaint Type:",
+          "type": "CheckboxList",
+          "required": false,
+          "hintText": "",
+          "multiple": true,
+          "options": [
+            {
+              "id": 1046226,
+              "label": "Dirty/Trash/Debris"
+            },
+            {
+              "id": 1046227,
+              "label": "Overgrown"
+            }
+          ]
+        },
+        {
+          "id": 1046228,
+          "label": "Issue Type:",
+          "type": "CheckboxList",
+          "required": false,
+          "hintText": "",
+          "multiple": true,
+          "options": [
+            {
+              "id": 1046229,
+              "label": "Brush/Leaves"
+            },
+            {
+              "id": 1046231,
+              "label": "Bulky Waste"
+            },
+            {
+              "id": 1046233,
+              "label": "Garbage/Recycling Violations"
+            },
+            {
+              "id": 1046230,
+              "label": "House Cleanout"
+            },
+            {
+              "id": 1046232,
+              "label": "Illegal Dumping"
+            },
+            {
+              "id": 1046234,
+              "label": "Outside Storage"
+            }
+          ]
+        },
+        {
+          "id": 1046129,
+          "label": "Description:",
+          "type": "TextArea",
+          "required": true,
+          "hintText": "",
+          "multiple": false,
+          "options": [],
+          "sourcePath": "vlm.description"
+        }
+      ],
+      "notices": []
+    },
+    "Trash Pickup Missed": {
+      "label": "Trash Pickup Missed",
+      "requestTypeId": 1046188,
+      "allowsAnonymous": false,
+      "requiresLocation": true,
+      "requiresMedia": false,
+      "locationType": 20,
+      "evidence": "Captured launch configuration, category schema response, and browser steps 1–4.",
+      "fields": [
+        {
+          "id": 1046253,
+          "label": "Residential or Commercial?",
+          "type": "DropDownList",
+          "required": true,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1046255,
+              "label": "Commercial"
+            },
+            {
+              "id": 1046254,
+              "label": "Residential"
+            }
+          ]
+        },
+        {
+          "id": 1048887,
+          "label": "What kind of trash?",
+          "type": "DropDownList",
+          "required": true,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1048888,
+              "label": "Trash Backdoor"
+            },
+            {
+              "id": 1048889,
+              "label": "Trash Curbside"
+            }
+          ]
+        },
+        {
+          "id": 1048890,
+          "label": "Alley?",
+          "type": "DropDownList",
+          "required": false,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1048891,
+              "label": "No"
+            },
+            {
+              "id": 1048892,
+              "label": "Yes"
+            }
+          ]
+        },
+        {
+          "id": 1046267,
+          "label": "Recurring Issue?",
+          "type": "DropDownList",
+          "required": false,
+          "hintText": "",
+          "multiple": false,
+          "options": [
+            {
+              "id": 1046269,
+              "label": "No"
+            },
+            {
+              "id": 1046268,
+              "label": "Yes"
+            }
+          ]
+        },
+        {
+          "id": 1120928,
+          "label": "Description:",
+          "type": "TextArea",
+          "required": false,
+          "hintText": "",
+          "multiple": false,
+          "options": [],
+          "sourcePath": "vlm.description"
+        }
+      ],
+      "notices": []
+    }
+  },
+  "contactMapping": {
+    "citizen.firstName": "NameFirst",
+    "citizen.lastName": "NameLast",
+    "citizen.email": "Email",
+    "citizen.phone": "Telephone"
+  },
+  "contactValidation": {
+    "evidence": "Source-derived classic/non-Dynamics guest validation; only blank First Name validation was exercised in browser.",
+    "trimInputs": true,
+    "requiredNonempty": [
+      "NameFirst",
+      "NameLast"
+    ],
+    "atLeastOneNonempty": [
+      "Email",
+      "Telephone"
+    ],
+    "validateEverySuppliedEmailAndTelephone": true,
+    "emailRegex": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+    "telephoneRegex": "^\\s*(?:\\+?(\\d{1,3}))?[-. (]*(\\d{3})[-. )]*(\\d{3})[-. ]*(\\d{4})(?: *x(\\d+))?\\s*$",
+    "unusedEmailOrTelephoneValue": "",
+    "anonymous": {
+      "allowedOnlyWhenCategoryAllowsAnonymous": true,
+      "skipContactValidation": true,
+      "skipContactPost": true,
+      "clearPreviouslySavedContact": true,
+      "finalContactValue": null,
+      "policyNote": "Explicit clearing and null Contact are recommended privacy behavior for the student app. The captured widget can retain an earlier contact; IsAnonymous alone does not guarantee Contact is null."
+    }
+  },
+  "submissionContract": {
+    "evidence": "SOURCE-DERIVED, not an observed successful submission; classic/non-Dynamics branch.",
+    "topLevelKeys": [
+      "AppVersion",
+      "Location",
+      "HasLocation",
+      "IsPrivate",
+      "Locale",
+      "ReportItems",
+      "IsAnonymous",
+      "Contact",
+      "Geocoding",
+      "KeyValuePairs",
+      "MediaFilePaths"
+    ],
+    "properties": {
+      "AppVersion": {
+        "capturedLiteral": 3654,
+        "note": "Widget-source compatibility value, not mapping version or a permanent API guarantee."
+      },
+      "Location": {
+        "X": "confirmed longitude",
+        "Y": "confirmed latitude"
+      },
+      "HasLocation": {
+        "source": "selectedCategory.requiresLocation"
+      },
+      "IsPrivate": {
+        "initialFallback": false,
+        "source": "current reviewed privacy choice; not unconditionally hardcoded"
+      },
+      "Locale": {
+        "source": "configured/current locale; no unverified locale literal prescribed"
+      },
+      "ReportItems": {
+        "shape": "array of {Id, Value}",
+        "categoryEntry": {
+          "Id": "selectedCategory.requestTypeId",
+          "Value": "selectedCategory.label"
+        },
+        "textEntry": {
+          "Id": "textField.id",
+          "Value": "entered text"
+        },
+        "dropdownEntry": {
+          "Id": "selectedOption.id",
+          "Value": "selectedOption.label"
+        },
+        "checkboxHandling": "Preserve multi-select state. Emit selected option entries, not a single parent-question answer. Validate checkbox serialization against source/approved test before production.",
+        "omitEmptyText": true,
+        "preserveOriginalNonemptyText": true,
+        "excludeNoticePanels": true,
+        "warning": "Do not emit top-level Description, description, or fields. Do not substitute parent question IDs for selected option IDs."
+      },
+      "IsAnonymous": {
+        "source": "explicit user toggle, only when category allows anonymous"
+      },
+      "Contact": {
+        "nonAnonymous": "saved contact object with NameFirst, NameLast, Email, Telephone; null if absent",
+        "anonymous": null,
+        "anonymousPolicy": "Clear saved contact; explicit student-app privacy rule."
+      },
+      "Geocoding": {
+        "source": "selectedGeocode.Geocoding",
+        "warning": "Pass the selected geocode Geocoding object, not the entire reverse-geocode response envelope. Nested server schema unverified."
+      },
+      "KeyValuePairs": {
+        "initialValue": [],
+        "entryShape": {
+          "Key": "metadata key",
+          "Value": "metadata value"
+        },
+        "conditionalMetadata": [
+          "UserEnteredAddress",
+          "AssetLayerId",
+          "AssetLayerInfo"
+        ],
+        "note": "Empty only when applicable metadata is absent. Captured categories use coordinates mode; do not synthesize address/asset metadata."
+      },
+      "MediaFilePaths": {
+        "initialValue": [],
+        "source": "successful media upload Results.Url values",
+        "warning": "Not local filenames, local object URLs, or raw image data. Do not silently drop failed uploads."
+      }
+    }
+  },
+  "implementationPolicy": {
+    "mode": "mock-first",
+    "productionWritesEnabledByDefault": false,
+    "requireHumanReviewBeforeExternalSubmission": true,
+    "requireApprovedIntegrationOrTestProcessBeforeProductionWrites": true,
+    "locationMustBeWithinCityLimits": true,
+    "photoAloneDoesNotProve": [
+      "property ownership",
+      "missed scheduled collection",
+      "exact address",
+      "offender identity"
+    ],
+    "preserveExactSourceLabels": true,
+    "displayAliasesMustBeSeparateFromEmittedLabels": true,
+    "fieldOrder": "Use the fields array order, matching captured rendering. Do not blindly sort by API SortOrder."
+  },
+  "provenance": {
+    "entryUrl": "https://www.knoxvilletn.gov/284/_311",
+    "jurisdiction": "City of Knoxville, not Knox County",
+    "widgetBundleUrl": "https://d2p5liwq1c5kwh.cloudfront.net/Widget/widget.prod.js",
+    "sourceFiles": [
+      "forms.json",
+      "research-manifest.json",
+      "submit-source-analysis.md"
+    ],
+    "supersedes": "Placeholder CivicPlus report-submission payload assumptions. The surrounding City website remains CivicPlus-hosted; the captured reporting widget is CitySourced.",
+    "descriptionLabel": "Description:",
+    "legacyGuidancePrompt": "Enter any information you can add that would help us process this request under Additional Information.",
+    "legacyGuidanceUrl": "https://www.knoxvilletn.gov/291/Service-Request-Tips",
+    "legacyGuidanceNote": "Guidance text, not the live textarea label.",
+    "verifiedCoverage": [
+      "Browser steps 1–4 for all four categories",
+      "Captured category field schemas",
+      "Captured load/navigation requests",
+      "Static submission/contact/media source analysis"
+    ],
+    "unverified": [
+      "Final review screen",
+      "Successful server submission",
+      "Server-side validation",
+      "Independent app authentication",
+      "CORS from student app",
+      "Official API support or authorization",
+      "Sandbox availability",
+      "Rate limits",
+      "Idempotency and duplicate handling",
+      "Actual media upload",
+      "Exhaustive conditional-field branches"
+    ],
+    "transportNotes": [
+      "Source header names include X-WidgetKey, X-ApiToken, and optional Authorization. No credential values are included.",
+      "Endpoint and body shape are not a complete independently usable API integration."
+    ],
+    "inspectionSafety": "No contact creation, media upload, or service-request submission POST was captured."
+  }
+}

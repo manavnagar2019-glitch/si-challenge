@@ -1,0 +1,2 @@
+A concrete wall with a crack in it.
+Result saved to /workspaces/team_2/Testing/Outputs/smolvlm2_no_graffiti_e2n6xzad/result.json

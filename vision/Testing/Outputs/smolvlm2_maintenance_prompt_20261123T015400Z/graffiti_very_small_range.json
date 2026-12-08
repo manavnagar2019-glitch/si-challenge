@@ -1,0 +1,23 @@
+{
+  "case_id": "graffiti_very_small_range",
+  "original_image": "images/graffiti_very_small_range.jpg",
+  "image_sha256": "4da1b5e183de32f23f2d39e26f815d1fd77a2e8c06beb3d9c346c332b8486127",
+  "baseline_smolvlm2_caption": "A black street lamp with a white graffiti sign that reads \"Rick Ross\" on it.",
+  "result": {
+    "vlm": {
+      "description": "The markings are white and appear to be graffiti."
+    },
+    "diagnostics": {
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "model_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "image_width": 227,
+      "image_height": 176,
+      "generation_settings": {
+        "max_new_tokens": 64,
+        "do_sample": false
+      }
+    }
+  },
+  "processing_time_seconds": 112.302,
+  "model_initialization_included": false
+}

@@ -1,0 +1,16 @@
+{
+  "draftRevision": 6,
+  "acceptedRevision": null,
+  "reportId": "33333333-3333-4333-8333-333333333333",
+  "capturedAt": "2026-01-02T03:04:05Z",
+  "gps": {"latitude": 35.96, "longitude": -83.92, "accuracy": null, "source": "manual_pin"},
+  "vlm": {"description": "Synthetic red writing on a utility box."},
+  "citizen": {"firstName": "Example", "lastName": "Reporter", "email": "", "phone": "865-555-0100"},
+  "anonymous": false,
+  "graffitiLocation": {"id": 1048868, "label": "City Signs/Meters"},
+  "reportPrivacy": true,
+  "locationConfirmed": true,
+  "locationRevision": 5,
+  "reviewedLocation": {"latitude": 35.96, "longitude": -83.92, "address": "Synthetic sign", "revision": 5},
+  "image": null
+}

@@ -1,0 +1,23 @@
+{
+  "case_id": "clear_graffiti",
+  "original_image": "images/clear_graffiti.jpg",
+  "image_sha256": "0b1de7b18e3040d8f2c0e259c72fcfcee6dde98ba76b9beeb06c8f6064bfdd6c",
+  "baseline_smolvlm2_caption": "The word \"ART\" is written in black graffiti on a white wall.",
+  "result": {
+    "vlm": {
+      "description": "The markings are graffiti on a wall."
+    },
+    "diagnostics": {
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "model_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "image_width": 1408,
+      "image_height": 768,
+      "generation_settings": {
+        "max_new_tokens": 64,
+        "do_sample": false
+      }
+    }
+  },
+  "processing_time_seconds": 153.067,
+  "model_initialization_included": true
+}

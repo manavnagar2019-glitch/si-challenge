@@ -1,0 +1,14 @@
+{
+  "source_commit": "795583dcaf6473b3db4db4c7fa2ae8b5360e6d62",
+  "image": "Testing/Images/no_graffiti.jpg",
+  "image_sha256": "72e6a1c4d0e4fd3a9fded666ef329ad11051ff53bfbe086d0f7d9ba62647c1b8",
+  "python": "3.14.2",
+  "packages": {
+    "Pillow": "13.0.0",
+    "torch": "2.15.0",
+    "transformers": "5.23.0",
+    "num2words": "0.5.14",
+    "torchvision": "0.29.2"
+  },
+  "execution": "real local CPU trial; no injected caption generator"
+}

@@ -1,0 +1,2 @@
+A brick wall with the word "LOSS" written on it.
+Result saved to /workspaces/team_2/Testing/Outputs/smolvlm2_blurry_graffiti_p849einq/result.json

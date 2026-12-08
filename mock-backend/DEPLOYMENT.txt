@@ -1,0 +1,44 @@
+Knoxville 311 graffiti + litter mock — deployment and student configuration
+
+Submission URL:
+https://graffiti-mock-production.up.railway.app/api/submit
+
+Send POST with Content-Type: application/json and the mapped CitySourced-shaped payload. The service does not invent or accept a separate internal student schema. Use the included valid-anonymous.json or valid-contact.json fixture as a starting point.
+
+Success: HTTP 200, {"status":"received"}
+Invalid payload: HTTP 400, {"status":"rejected","error":"..."}
+Opening the URL in a browser sends GET and returns 405. That is expected.
+
+Local enabled scope: Graffiti 1046187 and Litter 1063426 only. The existing hosted revision is not changed by this branch. For Graffiti: Required ReportItems: the category, one exact graffiti-location option, and nonblank Description 1046129. Coordinates use X=longitude and Y=latitude. AppVersion is 3654. Anonymous reports must have Contact:null; non-anonymous reports require names and at least one valid email or telephone.
+
+Litter: category 1063426 + required Description 1046129, zero/one/two optional selected-option answers, at most one per captured dropdown. Both optional fields and all options are supported; question IDs are not answers. IsAnonymous must be false with valid nonanonymous contact. Fixtures: valid-litter-minimal/location/barrel/both.json (four separate files). Current tenant freshness unverified: captured 2026-11-17 mapping, current schema GET 401 and browser Cloudflare. See CONTRACT.md for exact labels. This branch does not deploy hosted Litter support.
+
+Synthetic test data only. No CitySourced calls, contact creation, media uploads, database, or application payload logging. Hosting-provider access logs can still exist. A received response is not a City report, ownership check, or city-limit check.
+
+Railway deployment:
+Project: knoxville-311-graffiti-mock
+Service: graffiti-mock
+Environment: production
+Project dashboard:
+https://railway.com/project/c89093b2-ce47-40b5-8e60-bb8e93b9fdcd
+
+One replica; Serverless/app sleeping disabled. PORT=8080. Runtime limit: 125 MB RAM and 0.1 vCPU. No scheduled keep-alive calls required. The deployment does not depend on a running Codespace or local computer.
+
+Cost caveat: this account already uses Railway Hobby, which costs $5/month and includes $5 of resource usage. No plan upgrade was made. This mock consumes that shared allowance; additional charges are possible if total workspace usage exceeds it. It is not a guaranteed free standalone tier. Render free sleeps and is not an equivalent always-on fallback. Check Railway Usage periodically; do not change workspace-wide limits without considering Barnoulli.
+
+Redeploy after changing the payload shape:
+1. Use Node 22.12 or newer. Open a terminal in the backend source directory (mock-backend in the team repo).
+2. Update tests first, then server.js and the documentation. Preserve graffiti-schema.json; approved scope expansion adds mapping-derived litter-schema.json without editing captured mapping. Docker must explicitly copy/allowlist both schemas. Never silently change captured IDs.
+3. Run: npm test
+4. Authenticate to Railway as a project member:
+   npx @railway/cli@5.75.0 login
+5. From the backend directory, upload only this directory:
+   npx @railway/cli@5.75.0 up . --path-as-root --project c89093b2-ce47-40b5-8e60-bb8e93b9fdcd --service 84983920-6763-47b2-b29c-e4f75fa79b22 --environment 98b26ede-71e3-42de-bbbd-9c9081bd42e2
+6. Wait for Railway to show deployment SUCCESS. Keep Serverless off and do not add an HTTP /health probe: this app intentionally has only /api/submit.
+7. Verify:
+   curl -i https://graffiti-mock-production.up.railway.app/api/submit -H 'Content-Type: application/json' --data-binary @fixtures/valid-anonymous.json
+   curl -i https://graffiti-mock-production.up.railway.app/api/submit -H 'Content-Type: application/json' --data '{}'
+   Expect 200/received for both graffiti fixtures and all four valid-litter-*.json fixtures. Verify anonymous Litter (both null and populated contact), mixed-category answers, unsupported category and empty object return 400/rejected. Verify /health is 404 and GET /api/submit is 405. Deploy only the exact reviewed revision; preserve sleep/resource/one-replica settings.
+8. If verification fails, use Railway Deployments to roll back to the preceding known-good deployment.
+
+A GitHub push alone does not redeploy this CLI-uploaded service. Run the deployment command after an approved change. No Railway tokens or City credentials belong in the app or repository.

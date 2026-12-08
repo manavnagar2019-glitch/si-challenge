@@ -1,0 +1,2 @@
+A concrete wall with the word "DRAM" in graffiti.
+Result saved to /workspaces/team_2/Testing/Outputs/smolvlm2_stylized_graffiti_3g26yflp/result.json

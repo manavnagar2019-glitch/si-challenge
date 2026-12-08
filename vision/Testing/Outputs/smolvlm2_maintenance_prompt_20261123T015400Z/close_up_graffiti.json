@@ -1,0 +1,23 @@
+{
+  "case_id": "close_up_graffiti",
+  "original_image": "images/close-up_graffiti.jpg",
+  "image_sha256": "c5f41aaa036e953796ec35cd60edc3e33e794f0f2cf32c5d0c776982433fd8c7",
+  "baseline_smolvlm2_caption": "The word \"REAX\" is spray-painted on a wall.",
+  "result": {
+    "vlm": {
+      "description": "The markings are on a wall with a rough texture and are in various colors, including red, blue, and white."
+    },
+    "diagnostics": {
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "model_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "image_width": 1408,
+      "image_height": 768,
+      "generation_settings": {
+        "max_new_tokens": 64,
+        "do_sample": false
+      }
+    }
+  },
+  "processing_time_seconds": 89.605,
+  "model_initialization_included": false
+}

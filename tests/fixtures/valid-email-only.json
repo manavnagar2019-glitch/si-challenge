@@ -1,0 +1,16 @@
+{
+  "draftRevision": 5,
+  "acceptedRevision": null,
+  "reportId": "22222222-2222-4222-8222-222222222222",
+  "capturedAt": "2026-01-02T03:04:05+00:00",
+  "gps": {"latitude": 35.96, "longitude": -83.92, "accuracy": 5, "source": "exif"},
+  "vlm": {"description": "Synthetic blue paint and writing on a wall."},
+  "citizen": {"firstName": "Example", "lastName": "Reporter", "email": "reporter@example.org", "phone": ""},
+  "anonymous": false,
+  "graffitiLocation": {"id": 1048867, "label": "City Property"},
+  "reportPrivacy": false,
+  "locationConfirmed": true,
+  "locationRevision": 4,
+  "reviewedLocation": {"latitude": 35.96, "longitude": -83.92, "address": "Synthetic street", "revision": 4},
+  "image": null
+}

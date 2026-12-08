@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:knoxville-311:internal:schema:report-submit-ready:1",
+  "title": "SubmitReadyGraffitiReport",
+  "description": "The internal state eligible for deterministic translation. This is not the CitySourced wire payload.",
+  "type": "object",
+  "required": [
+    "draftRevision",
+    "reportId",
+    "capturedAt",
+    "gps",
+    "vlm",
+    "citizen",
+    "anonymous",
+    "graffitiLocation",
+    "reportPrivacy",
+    "locationConfirmed",
+    "locationRevision",
+    "reviewedLocation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "draftRevision": {"type": "integer", "minimum": 0},
+    "acceptedRevision": {"type": ["integer", "null"], "minimum": 0},
+    "reportId": {"type": "string", "format": "uuid"},
+    "capturedAt": {"type": ["string", "null"], "format": "date-time", "description": "Photo capture time from EXIF metadata, or null when the photo does not record one. Never substitute selection or processing time."},
+    "gps": {
+      "type": "object",
+      "required": ["latitude", "longitude", "accuracy", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "accuracy": {"type": ["number", "null"], "minimum": 0},
+        "source": {"type": ["string", "null"], "enum": ["device", "exif", "manual_pin", null]}
+      }
+    },
+    "vlm": {
+      "type": "object",
+      "required": ["description"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {"type": "string", "minLength": 1, "pattern": "\\S"}
+      }
+    },
+    "citizen": {
+      "type": ["object", "null"],
+      "required": ["firstName", "lastName", "email", "phone"],
+      "additionalProperties": false,
+      "properties": {
+        "firstName": {"type": "string"},
+        "lastName": {"type": "string"},
+        "email": {"type": "string"},
+        "phone": {"type": "string"}
+      }
+    },
+    "anonymous": {"type": "boolean"},
+    "graffitiLocation": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [1048867, 1048868, 1048869, 1048870, 1048871, 1048872, 1048873]
+        },
+        "label": {
+          "enum": [
+            "City Property",
+            "City Signs/Meters",
+            "City Traffic Lights/Poles/Boxes",
+            "TDOT State Property/Interstate",
+            "Railroad/Trestle",
+            "US Post Office",
+            "Unknown"
+          ]
+        }
+      }
+    },
+    "reportPrivacy": {"type": "boolean"},
+    "locationConfirmed": {"const": true},
+    "locationRevision": {"type": "integer", "minimum": 0},
+    "reviewedLocation": {
+      "type": "object",
+      "required": ["latitude", "longitude", "address", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "address": {"type": "string", "minLength": 1, "pattern": "\\S"},
+        "revision": {"type": "integer", "minimum": 0}
+      }
+    },
+    "image": {
+      "type": ["object", "null"],
+      "required": ["uri", "mimeType"],
+      "additionalProperties": false,
+      "properties": {
+        "uri": {"type": ["string", "null"]},
+        "mimeType": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

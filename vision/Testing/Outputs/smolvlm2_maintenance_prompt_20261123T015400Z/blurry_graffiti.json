@@ -1,0 +1,23 @@
+{
+  "case_id": "blurry_graffiti",
+  "original_image": "images/blurry_graffiti.jpg",
+  "image_sha256": "15e8152f58a4ece640a5365ae7bbe57b4a05a86b9549159620e07ac42d195ec0",
+  "baseline_smolvlm2_caption": "A brick wall with the word \"LOSS\" written on it.",
+  "result": {
+    "vlm": {
+      "description": "The markings are on a brick wall and are in various colors."
+    },
+    "diagnostics": {
+      "model": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "model_revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "image_width": 1408,
+      "image_height": 768,
+      "generation_settings": {
+        "max_new_tokens": 64,
+        "do_sample": false
+      }
+    }
+  },
+  "processing_time_seconds": 87.081,
+  "model_initialization_included": false
+}

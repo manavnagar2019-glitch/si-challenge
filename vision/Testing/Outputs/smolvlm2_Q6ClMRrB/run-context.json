@@ -1,0 +1,15 @@
+{
+  "source_commit": "795583dcaf6473b3db4db4c7fa2ae8b5360e6d62",
+  "working_tree": " M main.py\n?? Testing/Images/graffiti_small_range.jpg\n?? Testing/Images/graffiti_very_small_range.jpg\n?? Testing/Images/graffiti_wide_range.jpg\n?? Testing/Outputs/mentor_comparison_20261120T211402Z/\n?? Testing/Outputs/mentor_comparison_20261120T212531Z/\n?? Testing/test_smolvlm.py\n?? requirements-smolvlm.txt\n?? smolvlm_backend.py\n",
+  "image": "Testing/Images/clear_graffiti.jpg",
+  "image_sha256": "0b1de7b18e3040d8f2c0e259c72fcfcee6dde98ba76b9beeb06c8f6064bfdd6c",
+  "python": "3.14.2",
+  "packages": {
+    "Pillow": "13.0.0",
+    "torch": "2.15.0",
+    "transformers": "5.23.0",
+    "num2words": "0.5.14",
+    "torchvision": "0.29.2"
+  },
+  "execution": "real local CPU trial; no injected caption generator"
+}

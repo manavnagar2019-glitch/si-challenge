@@ -1,0 +1,2 @@
+The word "ART" is written in black graffiti on a white wall.
+Result saved to /workspaces/team_2/Testing/Outputs/smolvlm2_clear_graffiti_fc8c2stn/result.json
