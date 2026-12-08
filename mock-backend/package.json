@@ -1,0 +1,12 @@
+{
+  "name": "knoxville-311-mock",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic-only graffiti and litter mock. No City integration.",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-reporter=tap test/*.test.js"
+  }
+}

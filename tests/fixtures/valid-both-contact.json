@@ -1,0 +1,16 @@
+{
+  "draftRevision": 7,
+  "acceptedRevision": null,
+  "reportId": "44444444-4444-4444-8444-444444444444",
+  "capturedAt": "2026-01-02T03:04:05Z",
+  "gps": {"latitude": 35.96, "longitude": -83.92, "accuracy": null, "source": null},
+  "vlm": {"description": "Synthetic tags on a concrete surface."},
+  "citizen": {"firstName": " Example ", "lastName": " Reporter ", "email": "reporter@example.org", "phone": "+1 (865) 555-0100"},
+  "anonymous": false,
+  "graffitiLocation": {"id": 1048872, "label": "US Post Office"},
+  "reportPrivacy": false,
+  "locationConfirmed": true,
+  "locationRevision": 6,
+  "reviewedLocation": {"latitude": 35.96, "longitude": -83.92, "address": "Synthetic US Post Office location", "revision": 6},
+  "image": null
+}
