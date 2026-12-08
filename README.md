@@ -46,7 +46,7 @@ git checkout tim
 cd vision
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m unittest Testing.test_main      # offline tests, no key needed
-export GEMINI_API_KEY=paste-your-key-here
+echo "GEMINI_API_KEY=paste-your-key-here" > .env     # git ignores this file
 .venv/bin/python main.py ~/Desktop/some-photo.jpg
 ```
 
@@ -88,9 +88,66 @@ open Spotted.xcodeproj
 3. **iPhone:** plug it in and tap Trust, turn on Settings ▸ Privacy & Security ▸ **Developer Mode**, pick the iPhone in Xcode and press ▶. The first time, trust your Apple ID under Settings ▸ General ▸ VPN & Device Management. The iPhone sends to the hosted mock, so it needs internet. With a free Apple ID, press ▶ again every 7 days.
 4. Swift tests: `cd Packages/SpottedCore && swift test`. Two tests skip until `ani` is merged, because they compare against the mock's fixtures.
 
-**Using Tim's AI from the app (Mac only):** merge `tim` in (`git merge tim`), set up `vision/.venv` as in Tim's section, and in Xcode go to Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Environment Variables and add `GEMINI_API_KEY`. Then **Suggest a description with AI** works.
+## Test the whole app together
 
-**Trying everything together:** make a scratch branch and merge all four: `git checkout -b all main && git merge tim manav ani jihun`.
+The four branches are separate, so first combine them into one scratch branch on your Mac. This doesn't change anything on GitHub.
+
+**1. Combine the branches** (run inside `si-challenge`):
+
+```sh
+git checkout main && git pull
+git fetch origin tim manav ani jihun
+git checkout -b all-together
+git merge --no-edit origin/tim origin/manav origin/ani origin/jihun
+```
+
+If git asks who you are, run `git config --global user.name "Your Name"` and `git config --global user.email you@example.com`, then run the merge line again.
+
+**2. Set up Tim's Gemini helper and your key** (once):
+
+```sh
+cd vision
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+echo "GEMINI_API_KEY=paste-your-key-here" > .env     # git ignores this file
+cd ..
+```
+
+**3. Start the mock backend** in its own Terminal window and leave it running:
+
+```sh
+cd ~/Desktop/si-challenge/mock-backend
+npm start
+```
+
+**4. Open the app:**
+
+```sh
+open Spotted.xcodeproj
+```
+
+Set your Team under Signing & Capabilities as described above, pick **My Mac**, and press ▶. The app finds your key in `vision/.env`. (Don't put the key in Xcode's scheme settings, because that file is committed.)
+
+**5. Send a graffiti report:**
+
+1. Choose a photo of graffiti.
+2. If the photo has GPS the location fills in. If not, type coordinates such as `35.9606, -83.9207`. Then confirm the location.
+3. Tap **Suggest a description with AI**. Gemini fills in an editable description. Check or edit it.
+4. Pick where the graffiti is, choose Anonymous, set **Send to** ▸ **Local mock on this Mac**, and tap **Submit**. You should see that the mock accepted it, and the mock's Terminal window logs the request.
+
+**6. Send a litter report.** The app doesn't have a Litter screen yet (that's Jihun's next task), so for now send one straight to the running mock from a second Terminal window:
+
+```sh
+cd ~/Desktop/si-challenge/mock-backend
+curl -s -X POST http://127.0.0.1:3000/api/submit -H 'Content-Type: application/json' --data @fixtures/valid-litter-both.json
+```
+
+It answers `{"status":"received"}`. To check that Gemini recognizes litter, run `vision/.venv/bin/python vision/main.py some-litter-photo.jpg`. It should print `Category: litter`.
+
+**7. iPhone:** pick your iPhone in Xcode and press ▶ (steps in jihun's section). The iPhone can take a photo and use your current location, but it always sends to the hosted mock, and the AI button only works on the Mac.
+
+**Note:** the app reads photo GPS with its own Swift code (`PhotoMetadata.swift`). Manav's `gps.py` does the same job and is used for testing from the command line.
+
+When you're done: `git checkout main && git branch -D all-together`.
 
 ## Rules
 
