@@ -44,6 +44,8 @@ Each role has a page in [`docs/roles/`](docs/roles/README.md) with what's there 
 
 iPhone always uses the hosted HTTPS mock. Mac can use the hosted mock or `mock-backend` running locally.
 
+**New to this? Follow [TESTING.md](TESTING.md)** for step-by-step testing on a Mac and iPhone.
+
 ## Run it in Xcode
 
 Needs Xcode 16 or newer.
@@ -92,7 +94,7 @@ This runs everything the machine supports:
 
 ## Rules the code follows
 
-These come from `.github/copilot-instructions.md` and the v2.2.0 spec:
+These come from the v2.2.0 spec:
 
 - Graffiti (request type 1046187) and Litter (1063426) only. Litter cannot be anonymous. The app implements graffiti today: description field 1046129, location dropdown 1048866 with all seven options, `AppVersion` literal 3654, all in `GraffitiContract` and tested against the mapping. Litter IDs live in `mock-backend/litter-schema.json`.
 - No production writes. The only endpoints are the hosted mock and the local mock, with no City fallback.

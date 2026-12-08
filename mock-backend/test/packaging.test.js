@@ -9,7 +9,7 @@ test('Docker explicitly copies both local schemas and allows only runtime contex
   assert.deepEqual((await text('../.dockerignore')).trim().split('\n'),['*','!Dockerfile','!package.json','!server.js','!graffiti-schema.json','!litter-schema.json']);
 });
 test('active shared scope is additive v2.2; historical v2.1 stays evidence',async()=>{
-  const guide=await text('../../.github/copilot-instructions.md');
+  const guide=await text('../../README.md');
   assert.match(guide,/Knoxville-CitySourced-Shared-Spec-v2\.2\.0\.md/);
   assert.doesNotMatch(guide,/Scope is \*\*graffiti only\*\*/);
   const spec=await text('../../Knoxville-CitySourced-Shared-Spec-v2.2.0.md');

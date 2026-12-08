@@ -8,14 +8,12 @@ remains opt-in.
 
 ## Provenance and files
 
-- Comparison runner: [`run_smolvlm2_maintenance_trial.py`](run_smolvlm2_maintenance_trial.py)
+- Comparison runner: `run_smolvlm2_maintenance_trial.py` (one-off, removed in si-challenge; see the team_2 repo)
 - Result manifest: [`Outputs/smolvlm2_maintenance_prompt_20261123T015400Z/manifest.json`](Outputs/smolvlm2_maintenance_prompt_20261123T015400Z/manifest.json)
-- Saved per-image results and bit-for-bit input copies:
+- Saved per-image results (input copies removed; originals are in `Images/`):
   [`Outputs/smolvlm2_maintenance_prompt_20261123T015400Z/`](Outputs/smolvlm2_maintenance_prompt_20261123T015400Z/)
 - Original tracked demo inputs:
   [`Images/`](Images/)
-- Baseline comparison:
-  [`Outputs/smolvlm2_comparison.json`](Outputs/smolvlm2_comparison.json)
 - Experiment code commit recorded in the manifest: `fc160458a27e0710374d3731859343c91d12a2f8`
 - Runner SHA-256 recorded in the manifest:
   `ad396c495bb2e84dd493cab1d6e83addd7fa3c1d7945a79185154b19cf57850c`

@@ -59,7 +59,8 @@ python Testing/run_evaluation.py
 
 Each evaluation execution writes exact model descriptions and run metadata to a
 new versioned directory under `Testing/Outputs/`. Existing results are not
-overwritten. The BLIP processor performs its own model preprocessing; this
+overwritten. Old run folders were trimmed in si-challenge; only the SmolVLM2
+prompt run that the tests check is kept. The BLIP processor performs its own model preprocessing; this
 module applies EXIF orientation, converts to RGB, and does not crop the image.
 
 The optional SmolVLM2 prompt comparison, exact run provenance, saved CPU
