@@ -1,0 +1,29 @@
+{
+  "AppVersion": 3654,
+  "HasLocation": true,
+  "Location": {
+    "X": -83.92,
+    "Y": 35.96
+  },
+  "IsAnonymous": true,
+  "IsPrivate": false,
+  "Locale": "en-US",
+  "ReportItems": [
+    {
+      "Id": 1046187,
+      "Value": "Graffiti Complaint"
+    },
+    {
+      "Id": 1048873,
+      "Value": "Unknown"
+    },
+    {
+      "Id": 1046129,
+      "Value": "Synthetic demo graffiti description; not a real report."
+    }
+  ],
+  "Contact": null,
+  "Geocoding": null,
+  "KeyValuePairs": [],
+  "MediaFilePaths": []
+}

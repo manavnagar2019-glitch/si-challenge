@@ -1,0 +1,34 @@
+{
+  "AppVersion": 3654,
+  "HasLocation": true,
+  "Location": {
+    "X": -83.92,
+    "Y": 35.96
+  },
+  "IsAnonymous": false,
+  "IsPrivate": false,
+  "Locale": "en-US",
+  "ReportItems": [
+    {
+      "Id": 1063426,
+      "Value": "Litter"
+    },
+    {
+      "Id": 1046129,
+      "Value": "Synthetic litter demonstration; not a real report."
+    },
+    {
+      "Id": 1063430,
+      "Value": "Along the Street"
+    }
+  ],
+  "Contact": {
+    "NameFirst": "Example",
+    "NameLast": "Student",
+    "Email": "student@example.org",
+    "Telephone": ""
+  },
+  "Geocoding": null,
+  "KeyValuePairs": [],
+  "MediaFilePaths": []
+}

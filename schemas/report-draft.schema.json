@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:knoxville-311:internal:schema:report-draft:1",
+  "title": "DraftGraffitiReport",
+  "description": "Incomplete app state assembled by the frontend. Draft-only fields use null or empty strings; no mock wire fields are represented.",
+  "type": "object",
+  "required": ["draftRevision"],
+  "additionalProperties": false,
+  "properties": {
+    "draftRevision": {"type": "integer", "minimum": 0},
+    "acceptedRevision": {"type": ["integer", "null"], "minimum": 0},
+    "reportId": {"type": ["string", "null"], "format": "uuid"},
+    "capturedAt": {"type": ["string", "null"], "format": "date-time"},
+    "gps": {
+      "type": ["object", "null"],
+      "required": ["latitude", "longitude", "accuracy", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {"type": ["number", "null"], "minimum": -90, "maximum": 90},
+        "longitude": {"type": ["number", "null"], "minimum": -180, "maximum": 180},
+        "accuracy": {"type": ["number", "null"], "minimum": 0},
+        "source": {"type": ["string", "null"], "enum": ["device", "exif", "manual_pin", null]}
+      }
+    },
+    "vlm": {
+      "type": ["object", "null"],
+      "required": ["description"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {"type": ["string", "null"]}
+      }
+    },
+    "citizen": {
+      "type": ["object", "null"],
+      "required": ["firstName", "lastName", "email", "phone"],
+      "additionalProperties": false,
+      "properties": {
+        "firstName": {"type": "string"},
+        "lastName": {"type": "string"},
+        "email": {"type": "string"},
+        "phone": {"type": "string"}
+      }
+    },
+    "anonymous": {"type": ["boolean", "null"]},
+    "graffitiLocation": {
+      "type": ["object", "null"],
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "integer"},
+        "label": {"type": "string"}
+      }
+    },
+    "reportPrivacy": {"type": ["boolean", "null"]},
+    "locationConfirmed": {"type": "boolean"},
+    "locationRevision": {"type": "integer", "minimum": 0},
+    "reviewedLocation": {
+      "type": ["object", "null"],
+      "required": ["latitude", "longitude", "address", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {"type": ["number", "null"], "minimum": -90, "maximum": 90},
+        "longitude": {"type": ["number", "null"], "minimum": -180, "maximum": 180},
+        "address": {"type": "string"},
+        "revision": {"type": "integer", "minimum": 0}
+      }
+    },
+    "image": {
+      "type": ["object", "null"],
+      "required": ["uri", "mimeType"],
+      "additionalProperties": false,
+      "properties": {
+        "uri": {"type": ["string", "null"]},
+        "mimeType": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

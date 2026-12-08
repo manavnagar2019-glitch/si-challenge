@@ -1,0 +1,84 @@
+{
+  "provenance": {
+    "source": "knoxville-citysourced-mapping-v1.0.0.json",
+    "sha256": "cb85871c03781c306720fcde8b2fc351e6f9f87bea808115449bc4094376e7ac",
+    "mappingVersion": "1.0.0",
+    "evidence": "Historical tenant capture 2026-11-17; source-derived, not City server validation",
+    "freshness": "Current tenant schema unverified: schema GET 401 and browser Cloudflare; current generic bundle byte-identical to capture"
+  },
+  "AppVersion": 3654,
+  "category": {
+    "label": "Litter",
+    "requestTypeId": 1063426,
+    "allowsAnonymous": false,
+    "requiresLocation": true,
+    "requiresMedia": false,
+    "locationType": 20,
+    "evidence": "Captured launch configuration, category schema response, and browser steps 1\u20134.",
+    "fields": [
+      {
+        "id": 1063429,
+        "label": "Where is the litter located?",
+        "type": "DropDownList",
+        "required": false,
+        "hintText": "",
+        "multiple": false,
+        "options": [
+          {
+            "id": 1063430,
+            "label": "Along the Street"
+          },
+          {
+            "id": 1063431,
+            "label": "City Park"
+          },
+          {
+            "id": 1063432,
+            "label": "Interstate"
+          },
+          {
+            "id": 1063433,
+            "label": "Other"
+          }
+        ]
+      },
+      {
+        "id": 1063434,
+        "label": "If park, is the trash barrel damaged, missing, or overflowing?",
+        "type": "DropDownList",
+        "required": false,
+        "hintText": "",
+        "multiple": false,
+        "options": [
+          {
+            "id": 1063435,
+            "label": "Damaged"
+          },
+          {
+            "id": 1063436,
+            "label": "Just litter, barrel status unknown"
+          },
+          {
+            "id": 1063437,
+            "label": "Overflowing"
+          },
+          {
+            "id": 1063438,
+            "label": "Missing"
+          }
+        ]
+      },
+      {
+        "id": 1046129,
+        "label": "Description:",
+        "type": "TextArea",
+        "required": true,
+        "hintText": "",
+        "multiple": false,
+        "options": [],
+        "sourcePath": "vlm.description"
+      }
+    ],
+    "notices": []
+  }
+}
