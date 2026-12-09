@@ -26,7 +26,7 @@ enum VisionError: LocalizedError {
         case .unavailableOnThisDevice:
             "AI description runs only in the Mac app for now. Type a description instead."
         case .helperNotSetUp(let detail):
-            "The Python vision helper isn't set up (\(detail)). See vision setup in the README, or type a description."
+            "The Python vision helper isn't set up (\(detail)). Type a description instead."
         case .failed(let message):
             "The model couldn't describe this photo: \(message) Type a description instead."
         case .emptyResult:
