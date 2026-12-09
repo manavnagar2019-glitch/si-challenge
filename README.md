@@ -7,7 +7,7 @@ Report **graffiti or litter** in the City of Knoxville: take a photo, the app fi
 | Branch | Who | Job | Files |
 | --- | --- | --- | --- |
 | `main` | everyone | Shared City IDs and labels | `knoxville-citysourced-mapping-v1.0.0.json` |
-| `tim` | Timothy | Image classification with Gemini | `vision/` |
+| `tim` | Timothy | Photo descriptions with Gemini | `vision/` |
 | `manav` | Manav | GPS from photos | `gps.py` |
 | `ani` | Ani | Report JSON + the mock backend | `schemas/`, `tests/`, `mock-backend/` |
 | `jihun` | Jihun | Swift app for iPhone and Mac | `Spotted/`, `Spotted.xcodeproj`, `Packages/`, `Config/` |
@@ -37,7 +37,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow pillow-heif
 
 Prints latitude and longitude, or says the photo has no GPS. (AirDrop a photo from your iPhone with Location on.)
 
-### tim: Gemini classification
+### tim: Gemini descriptions
 
 Get a free API key at https://aistudio.google.com/apikey. **Never commit it.** The photo is sent to Google.
 
@@ -45,12 +45,18 @@ Get a free API key at https://aistudio.google.com/apikey. **Never commit it.** T
 git checkout tim
 cd vision
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m unittest Testing.test_main      # offline tests, no key needed
+.venv/bin/python -m unittest gemini_feature.test_feature gemini_feature.test_evaluate_images   # offline, no key
 echo "GEMINI_API_KEY=paste-your-key-here" > .env     # git ignores this file
-.venv/bin/python main.py ~/Desktop/some-photo.jpg
+.venv/bin/python main.py Testing/Images/litter/litter_grass.jpg --category litter
 ```
 
-Prints `Category: graffiti`, `litter`, `neither` or `uncertain`, and a one-sentence description.
+Prints a short, editable description and saves it to `result.json`. `--category` is `graffiti` (the default) or `litter`; it tells Gemini what the person picked, and Gemini still describes whatever it sees. If Gemini 3.5 Flash-Lite is busy (HTTP 429 or 503), it retries once with Gemini 2.5 Flash-Lite.
+
+To describe every test photo in `Testing/Images` and save the results:
+
+```sh
+.venv/bin/python -m gemini_feature.evaluate_images      # results go in Testing/Outputs/
+```
 
 ### ani: report JSON and mock backend
 
@@ -141,7 +147,7 @@ cd ~/Desktop/si-challenge/mock-backend
 curl -s -X POST http://127.0.0.1:3000/api/submit -H 'Content-Type: application/json' --data @fixtures/valid-litter-both.json
 ```
 
-It answers `{"status":"received"}`. To check that Gemini recognizes litter, run `vision/.venv/bin/python vision/main.py some-litter-photo.jpg`. It should print `Category: litter`.
+It answers `{"status":"received"}`. To check that Gemini describes litter, run `vision/.venv/bin/python vision/main.py some-litter-photo.jpg --category litter`. It should print a sentence about the trash it sees.
 
 **7. iPhone:** pick your iPhone in Xcode and press ▶ (steps in jihun's section). The iPhone can take a photo and use your current location, but it always sends to the hosted mock, and the AI button only works on the Mac.
 
