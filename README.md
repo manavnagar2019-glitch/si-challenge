@@ -6,13 +6,13 @@ Report **graffiti or litter** in the City of Knoxville: take a photo, the app fi
 
 | Branch | Who | Job | Files |
 | --- | --- | --- | --- |
-| `main` | everyone | Shared City IDs and labels | `knoxville-citysourced-mapping-v1.0.0.json` |
+| `main` | everyone | The whole app (all branches merged) | everything below + `knoxville-citysourced-mapping-v1.0.0.json` |
 | `tim` | Timothy | Photo descriptions with Gemini | `vision/` |
 | `manav` | Manav | GPS from photos | `gps.py` |
 | `ani` | Ani | Report JSON + the mock backend | `schemas/`, `tests/`, `mock-backend/` |
 | `jihun` | Jihun | Swift app for iPhone and Mac | `Spotted/`, `Spotted.xcodeproj`, `Packages/`, `Config/` |
 
-Each branch adds only its own files on top of `main`, so they merge into `main` without conflicts.
+`main` now has all four pieces merged together (Dec 8). Each person keeps working on their own branch and merges into `main` when a piece is ready.
 
 ## Test it on a Mac
 
@@ -96,18 +96,13 @@ open Spotted.xcodeproj
 
 ## Test the whole app together
 
-The four branches are separate, so first combine them into one scratch branch on your Mac. This doesn't change anything on GitHub.
+Use `main`, which has all four branches merged.
 
-**1. Combine the branches** (run inside `si-challenge`):
+**1. Get the latest main** (inside `si-challenge`):
 
 ```sh
 git checkout main && git pull
-git fetch origin tim manav ani jihun
-git checkout -b all-together
-git merge --no-edit origin/tim origin/manav origin/ani origin/jihun
 ```
-
-If git asks who you are, run `git config --global user.name "Your Name"` and `git config --global user.email you@example.com`, then run the merge line again.
 
 **2. Set up Tim's Gemini helper and your key** (once):
 
@@ -152,8 +147,6 @@ It answers `{"status":"received"}`. To check that Gemini describes litter, run `
 **7. iPhone:** pick your iPhone in Xcode and press ▶ (steps in jihun's section). The iPhone can take a photo and use your current location, but it always sends to the hosted mock, and the AI button only works on the Mac.
 
 **Note:** the app reads photo GPS with its own Swift code (`PhotoMetadata.swift`). Manav's `gps.py` does the same job and is used for testing from the command line.
-
-When you're done: `git checkout main && git branch -D all-together`.
 
 ## Rules
 
