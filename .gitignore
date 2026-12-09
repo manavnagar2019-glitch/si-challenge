@@ -1,7 +1,7 @@
 .DS_Store
 .build/
 .swiftpm/
-*.xcodeproj/xcuserdata/
+xcuserdata/
 DerivedData/
 __pycache__/
 *.py[cod]
@@ -9,4 +9,3 @@ __pycache__/
 node_modules/
 result.json
 .env
-vision/Testing/Outputs/
