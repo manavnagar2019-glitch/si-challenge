@@ -102,9 +102,7 @@ final class VisionJob {
                     continuation.resume(returning: finished.terminationStatus)
                 }
                 do {
-                    lock.lock()
-                    self.process = process
-                    lock.unlock()
+                    lock.withLock { self.process = process }
                     try process.run()
                 } catch {
                     process.terminationHandler = nil
@@ -114,9 +112,7 @@ final class VisionJob {
         } onCancel: {
             self.cancel()
         }
-        lock.lock()
-        self.process = nil
-        lock.unlock()
+        lock.withLock { self.process = nil }
         try Task.checkCancellation()
 
         guard status == 0 else {
@@ -141,9 +137,7 @@ final class VisionJob {
     }
 
     func cancel() {
-        lock.lock()
-        let running = process
-        lock.unlock()
+        let running = lock.withLock { process }
         if running?.isRunning == true { running?.terminate() }
     }
 
