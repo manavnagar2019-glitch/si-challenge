@@ -85,6 +85,7 @@ struct ReviewView: View {
     var body: some View {
         NavigationStack {
             Form {
+                brandHeader
                 photoSection
                 descriptionSection
                 locationSection
@@ -95,6 +96,9 @@ struct ReviewView: View {
             .disabled(submissionState.isSending)
             .formStyle(.grouped)
             .navigationTitle("Spot-it")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .automatic) {
                     Button("Demo data", action: fillSyntheticSample)
@@ -168,6 +172,18 @@ struct ReviewView: View {
     }
 
     // MARK: - Sections
+
+    private var brandHeader: some View {
+        Section {
+            Image("SpotItLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(maxHeight: 110)
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .accessibilityLabel("Spot It")
+        }
+    }
 
     private var photoSection: some View {
         Section("Photo") {
