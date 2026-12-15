@@ -72,6 +72,10 @@ cd vision
 
 It prints a short description and saves it to `result.json`. `--category` is `graffiti` (default) or `litter`. If the main Gemini model is busy it retries once with a backup model.
 
+See [`vision/README.md`](vision/README.md) for the helper's input/output shape,
+error behavior, and the distinction between description evaluation and report
+submission.
+
 ### Mock backend (`mock-backend/`)
 
 Needs Node 22.12 or newer.
