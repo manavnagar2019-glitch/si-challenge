@@ -13,6 +13,14 @@ final class AIDescriptionTests: XCTestCase {
         XCTAssertNil(AIDescriptionClient.describeURL(server: "ftp://my-mac.local"))
     }
 
+    func testSubmitURLUsesTheSameServerField() {
+        XCTAssertEqual(ServerAddress.url(server: "my-mac.local:3000", path: "/api/submit")?.absoluteString,
+                       "http://my-mac.local:3000/api/submit")
+        XCTAssertEqual(ServerAddress.url(server: "http://10.0.0.5:3000/api/describe", path: "/api/submit")?.absoluteString,
+                       "http://10.0.0.5:3000/api/submit")
+        XCTAssertNil(ServerAddress.url(server: "  ", path: "/api/submit"))
+    }
+
     func testRequestCarriesTheJPEGAsBase64() throws {
         let url = URL(string: "http://my-mac.local:3000/api/describe")!
         let request = try AIDescriptionClient.makeRequest(jpeg: Data([1, 2, 3]), category: "litter", to: url)

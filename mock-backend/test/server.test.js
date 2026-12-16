@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import net from 'node:net';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 const load = (name) => readFile(new URL('../' + name, import.meta.url), 'utf8').then(JSON.parse);
 const anonymous = await load('fixtures/valid-anonymous.json');
@@ -110,7 +112,10 @@ test('timeouts are bounded', () => withServer(async (port,server) => {
 test('production architecture only imports server HTTP and local schema: no outgoing client, logs, or writes', async () => {
   const source=await readFile(new URL('../server.js',import.meta.url),'utf8');
   const imports=[...source.matchAll(/from\s+['"]([^'"]+)/g)].map(m=>m[1]);
-  assert.deepEqual(imports.sort(),['./describe.js','./graffiti-schema.json','./litter-schema.json','node:http','node:url'].sort());
+  assert.deepEqual(imports.sort(),['./describe.js','./graffiti-schema.json','./litter-schema.json','./reports.js','node:http','node:url'].sort());
+  // Accepted reports are saved only by reports.js: a local CSV plus the configured Google Sheet URL; no other host.
+  const reports=await readFile(new URL('../reports.js',import.meta.url),'utf8');
+  assert.deepEqual([...reports.matchAll(/https?:\/\/[^'"`\s]+/g)].map(m=>m[0]),['https://maps.google.com/?q=${latitude},${longitude}']);
   assert.doesNotMatch(source,/\b(fetch|request|connect|writeFile|appendFile|console|eval|require)\s*[.(]/);
   // /api/describe's only outgoing call is to Google's Gemini API; nothing is logged or written.
   const describe=await readFile(new URL('../describe.js',import.meta.url),'utf8');
@@ -120,7 +125,8 @@ test('production architecture only imports server HTTP and local schema: no outg
 });
 test('CLI honors PORT and 0.0.0.0; requests and contact generate no stdout/stderr', async () => {
   const reservation=net.createServer(); await new Promise(r=>reservation.listen(0,'127.0.0.1',r)); const port=reservation.address().port; await new Promise(r=>reservation.close(r));
-  const child=spawn(process.execPath,['server.js'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
+  const csv=join(await mkdtemp(join(tmpdir(),'spotit-cli-')),'reports.csv');
+  const child=spawn(process.execPath,['server.js'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:String(port),REPORTS_CSV:csv,SHEET_WEBHOOK_URL:''},stdio:['ignore','pipe','pipe']});
   const closed=new Promise(r=>child.once('close',r));
   let output=''; child.stdout.on('data',b=>output+=b); child.stderr.on('data',b=>output+=b);
   try {
@@ -131,4 +137,5 @@ test('CLI honors PORT and 0.0.0.0; requests and contact generate no stdout/stder
     assert.equal((await request(port,'SECRET')).code,400);
   } finally { child.kill('SIGTERM'); await closed; }
   assert.equal(output,'');
+  assert.equal((await readFile(csv,'utf8')).trim().split('\n').length,3,'header + the 2 accepted reports');
 });

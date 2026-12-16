@@ -3,6 +3,34 @@ import Foundation
 import FoundationNetworking
 #endif
 
+/// The address of mock-backend on Manav's Mac, as typed in the app.
+public enum ServerAddress {
+    static let apiPaths = ["/api/describe", "/api/submit"]
+
+    /// "my-mac.local:3000" + "/api/submit" -> http://my-mac.local:3000/api/submit.
+    /// A typed /api/describe or /api/submit is replaced by `path`. Nil when it
+    /// can't be a server address.
+    public static func url(server: String, path apiPath: String) -> URL? {
+        var text = server.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        if !text.contains("://") { text = "http://" + text }
+        guard var components = URLComponents(string: text),
+              let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = components.host, !host.isEmpty else {
+            return nil
+        }
+        var path = components.path
+        while path.hasSuffix("/") { path.removeLast() }
+        for known in apiPaths where path.hasSuffix(known) {
+            path.removeLast(known.count)
+        }
+        components.path = path + apiPath
+        components.query = nil
+        components.fragment = nil
+        return components.url
+    }
+}
+
 /// Asks the mock backend's `POST /api/describe` for an editable photo
 /// description. The backend holds the Gemini key; the app never sees it.
 /// The iPhone uses this because it can't run the Python helper.
@@ -51,21 +79,7 @@ public enum AIDescriptionClient {
     /// Turns what the user typed ("my-mac.local:3000", "http://10.0.0.5:3000/")
     /// into the describe URL. Nil when it can't be a server address.
     public static func describeURL(server: String) -> URL? {
-        var text = server.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return nil }
-        if !text.contains("://") { text = "http://" + text }
-        guard var components = URLComponents(string: text),
-              let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
-              let host = components.host, !host.isEmpty else {
-            return nil
-        }
-        var path = components.path
-        while path.hasSuffix("/") { path.removeLast() }
-        if !path.hasSuffix("/api/describe") { path += "/api/describe" }
-        components.path = path
-        components.query = nil
-        components.fragment = nil
-        return components.url
+        ServerAddress.url(server: server, path: "/api/describe")
     }
 
     public static func makeRequest(jpeg: Data, category: String, to url: URL) throws -> URLRequest {

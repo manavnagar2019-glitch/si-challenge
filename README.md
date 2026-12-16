@@ -102,6 +102,18 @@ The iPhone can't run the Python helper, so it sends the photo to `mock-backend` 
 
 The hosted Railway mock doesn't have this route.
 
+#### Submitted reports spreadsheet
+
+When `mock-backend` runs with `npm start`, every report it accepts is saved as a row (time, category, description, answers, coordinates, map link, contact). The hosted Railway mock doesn't save anything.
+
+- **Always:** `mock-backend/reports.csv` on the Mac (git-ignored). Opens in Numbers, Excel or Google Sheets.
+- **Google Sheet you can open anywhere (optional, once):**
+  1. Make a new Google Sheet, then **Extensions ▸ Apps Script**. Replace the code with `mock-backend/google-sheet/Code.gs` and save.
+  2. **Deploy ▸ New deployment ▸ Web app**, Execute as **Me**, Who has access **Anyone**. Authorize it and copy the web app URL.
+  3. Create `mock-backend/.env` with `SHEET_WEBHOOK_URL=<that URL>` (git-ignored, never commit it) and restart `npm start`.
+
+To send from the app: pick **Send to ▸ My Mac (saves to the spreadsheet)**. On iPhone, enter the Mac's address (`my-mac.local:3000`, same as the AI server). Submission still works if the Google Sheet is down; the row is in the CSV.
+
 ### Report schemas (`schemas/`, `tests/`)
 
 ```sh
