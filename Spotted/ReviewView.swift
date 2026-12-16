@@ -79,7 +79,21 @@ struct ReviewView: View {
     #endif
 
     private var canConfirmLocation: Bool {
-        ReportTranslator.location(address: address, longitude: longitude, latitude: latitude) != nil
+        guard let location = ReportTranslator.location(address: address, longitude: longitude, latitude: latitude) else {
+            return false
+        }
+        return KnoxvilleCityLimits.contains(location.coordinates)
+    }
+
+    /// True when the coordinate fields hold a valid point outside Knoxville,
+    /// whether it came from the photo, the current location or typing.
+    private var coordinatesOutsideCityLimits: Bool {
+        guard let lon = Double(longitude.trimmingCharacters(in: .whitespacesAndNewlines)),
+              let lat = Double(latitude.trimmingCharacters(in: .whitespacesAndNewlines)),
+              lon.isFinite, lat.isFinite, (-180...180).contains(lon), (-90...90).contains(lat) else {
+            return false
+        }
+        return !KnoxvilleCityLimits.contains(latitude: lat, longitude: lon)
     }
 
     var body: some View {
@@ -323,6 +337,11 @@ struct ReviewView: View {
 
             coordinateSourceNote
 
+            if coordinatesOutsideCityLimits {
+                Label(outsideCityLimitsMessage, systemImage: "xmark.octagon.fill")
+                    .foregroundStyle(.red)
+            }
+
             Button {
                 useCurrentLocation()
             } label: {
@@ -369,9 +388,23 @@ struct ReviewView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text("The address is for review only. It isn't geocoded or checked against the coordinates or City limits.")
+            Text("Only locations inside Knoxville city limits can be confirmed. The address is for review only and isn't geocoded.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var outsideCityLimitsMessage: String {
+        let fromSource: CoordinateSource.Kind? = coordinateSource.flatMap { source in
+            source.longitude == longitude && source.latitude == latitude ? source.kind : nil
+        }
+        switch fromSource {
+        case .photo?:
+            return "This photo was taken outside Knoxville city limits, so it can't be reported here."
+        case .currentLocation?:
+            return "You're outside Knoxville city limits, so this location can't be reported here."
+        case nil:
+            return "These coordinates are outside Knoxville city limits. Enter a location inside the city."
         }
     }
 

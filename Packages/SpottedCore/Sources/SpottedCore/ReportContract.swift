@@ -178,6 +178,7 @@ public enum ReportTranslationError: LocalizedError, Equatable {
     case locationUnconfirmed
     case locationAddressRequired
     case invalidCoordinates
+    case outsideCityLimits
     case invalidContact
 
     public var errorDescription: String? {
@@ -186,6 +187,7 @@ public enum ReportTranslationError: LocalizedError, Equatable {
         case .locationUnconfirmed: "Confirm the location before submitting."
         case .locationAddressRequired: "Enter an address or location label before confirming."
         case .invalidCoordinates: "Enter valid longitude and latitude coordinates."
+        case .outsideCityLimits: "This location is outside Knoxville city limits. Spot-it only takes reports inside the city."
         case .invalidContact: "Enter first and last name plus a valid email or telephone."
         }
     }
@@ -206,6 +208,9 @@ public enum ReportTranslator {
             latitude: draft.latitude
         ) else {
             return .failure(.invalidCoordinates)
+        }
+        guard KnoxvilleCityLimits.contains(currentLocation.coordinates) else {
+            return .failure(.outsideCityLimits)
         }
         guard let reviewedLocation = draft.reviewedLocation,
               reviewedLocation == currentLocation else {
