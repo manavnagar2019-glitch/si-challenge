@@ -69,7 +69,7 @@ struct ReviewView: View {
     @State private var phone = ""
 
     // Submission
-    @State private var endpoint: MockEndpoint = .hosted
+    @AppStorage("submitEndpoint") private var endpoint: MockEndpoint = .hosted
     @State private var submissionState: SubmissionState = .idle
     @State private var activeRequestID: UUID?
     @State private var draftRevision = 0
@@ -483,13 +483,23 @@ struct ReviewView: View {
 
     private var submissionSection: some View {
         Section("Submit") {
-            #if os(macOS)
             Picker("Send to", selection: $endpoint) {
                 ForEach(MockEndpoint.allCases) { option in
                     Text(option.label).tag(option)
                 }
             }
             .onChange(of: endpoint) { markDraftEdited() }
+
+            #if os(iOS)
+            if endpoint == .local {
+                TextField("Mac server, e.g. my-mac.local:3000", text: $aiServer)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                Text("mock-backend on your Mac (npm start) checks the report and adds it to the spreadsheet. Same address as the AI server.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             #endif
 
             Button {
@@ -513,11 +523,14 @@ struct ReviewView: View {
         case .idle:
             EmptyView()
         case .sending(let target):
-            ProgressView(target == .hosted ? "Sending to the hosted mock…" : "Sending to the local mock…")
-        case .finished(let outcome, _):
+            ProgressView(target == .hosted ? "Sending to the hosted mock…" : "Sending to your Mac…")
+        case .finished(let outcome, let submittedTo):
             switch outcome {
             case .received:
-                Label("Accepted by the mock. Not sent to the City.", systemImage: "checkmark.circle.fill")
+                Label(submittedTo == .local
+                      ? "Accepted and added to the spreadsheet. Not sent to the City."
+                      : "Accepted by the mock. Not sent to the City.",
+                      systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
             case .rejected(let message):
                 failureLabel("Not accepted: \(message)")
@@ -699,6 +712,21 @@ struct ReviewView: View {
         )
 
         let target = endpoint
+        #if os(iOS)
+        let url: URL
+        if target == .local {
+            guard let macURL = ServerAddress.url(server: aiServer, path: "/api/submit") else {
+                draftRevision += 1
+                submissionState = .finished(.rejected("Enter your Mac's server address (like my-mac.local:3000) first."), target)
+                return
+            }
+            url = macURL
+        } else {
+            url = target.url
+        }
+        #else
+        let url = target.url
+        #endif
         let payload: MappedReportPayload
         switch ReportTranslator.translate(draft) {
         case .success(let translated):
@@ -715,7 +743,7 @@ struct ReviewView: View {
         activeRequestID = requestID
         submissionState = .sending(target)
         Task {
-            let outcome = await MockSubmitter.submit(payload, to: target)
+            let outcome = await MockSubmitter.submit(payload, to: url)
             // A late reply for an older request or an edited draft is ignored.
             guard activeRequestID == requestID, draftRevision == requestRevision else { return }
             activeRequestID = nil

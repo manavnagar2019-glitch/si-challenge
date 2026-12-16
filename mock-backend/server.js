@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import schema from './graffiti-schema.json' with { type: 'json' };
 import litterSchema from './litter-schema.json' with { type: 'json' };
 import { describePhoto, validateDescribe, DescribeError } from './describe.js';
+import { createReportRecorder } from './reports.js';
 
 const BODY_LIMIT = 64 * 1024;
 // Photos for /api/describe (base64 JPEG). The app shrinks them first.
@@ -72,9 +73,12 @@ function validate(payload) {
 
 /**
  * options.describe: replaces describePhoto (tests use this so they never call Google).
+ * options.recordReport: called with each accepted report before "received" is sent
+ *   (npm start passes the spreadsheet recorder from reports.js; off by default).
  */
 export function createServer(options = {}) {
   const describe = options.describe ?? describePhoto;
+  const recordReport = options.recordReport ?? null;
   const server = createHttpServer({ maxHeaderSize: 8192 }, (req, res) => {
     let finished = false;
     let chunks = [];
@@ -130,8 +134,10 @@ export function createServer(options = {}) {
         return;
       }
       const error = validate(payload);
-      if (error) reject(error);
-      else reply(200,{ status:'received' });
+      if (error) { reject(error); return; }
+      if (!recordReport) { reply(200,{ status:'received' }); return; }
+      // Saving never turns an accepted report into a failure.
+      Promise.resolve().then(() => recordReport(payload)).catch(() => {}).finally(() => reply(200,{ status:'received' }));
     });
   });
   server.headersTimeout = 10000;
@@ -145,7 +151,7 @@ export function createServer(options = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
   if (!Number.isInteger(port) || port < 1 || port > 65535) process.exit(1);
-  const server = createServer();
+  const server = createServer({ recordReport: createReportRecorder() });
   server.on('error', () => process.exit(1));
   server.listen(port, '0.0.0.0');
   const stop = () => { server.close(); server.closeAllConnections(); };

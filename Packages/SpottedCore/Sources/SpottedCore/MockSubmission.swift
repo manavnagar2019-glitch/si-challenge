@@ -8,7 +8,9 @@ import FoundationNetworking
 public enum MockEndpoint: String, CaseIterable, Identifiable, Sendable {
     /// Synthetic-only HTTPS mock run by the team mentor. Works from an iPhone.
     case hosted
-    /// `mock-backend` running on this Mac with `npm start`.
+    /// `mock-backend` running on Manav's Mac with `npm start`. It saves every
+    /// accepted report to a spreadsheet. On iPhone the address comes from the
+    /// server field (see `ServerAddress`).
     case local
 
     public var id: String { rawValue }
@@ -22,8 +24,8 @@ public enum MockEndpoint: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .hosted: "Hosted mock (works from iPhone)"
-        case .local: "Local mock on this Mac"
+        case .hosted: "Hosted mock (not saved to the spreadsheet)"
+        case .local: "My Mac (saves to the spreadsheet)"
         }
     }
 }
@@ -73,8 +75,16 @@ public enum MockSubmitter {
         to endpoint: MockEndpoint,
         session: URLSession = .shared
     ) async -> SubmissionOutcome {
+        await submit(payload, to: endpoint.url, session: session)
+    }
+
+    public static func submit(
+        _ payload: MappedReportPayload,
+        to url: URL,
+        session: URLSession = .shared
+    ) async -> SubmissionOutcome {
         do {
-            let request = try makeRequest(payload, to: endpoint.url)
+            let request = try makeRequest(payload, to: url)
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else {
                 return .networkError("The mock returned a response that is not HTTP.")
