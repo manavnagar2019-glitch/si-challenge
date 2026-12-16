@@ -77,6 +77,10 @@ struct ReviewView: View {
     #if os(macOS)
     @State private var visionJob: VisionJob?
     #endif
+    /// iPhone: the Mac (or other machine) running mock-backend, which asks
+    /// Gemini for the description. Remembered between launches.
+    @AppStorage("aiServer") private var aiServer = ""
+
 
     private var canConfirmLocation: Bool {
         guard let location = ReportTranslator.location(address: address, longitude: longitude, latitude: latitude) else {
@@ -269,14 +273,19 @@ struct ReviewView: View {
                 #endif
 
                 #if os(iOS)
-                Text("AI description runs only in the Mac app for now.")
+                TextField("AI server, e.g. my-mac.local:3000", text: $aiServer)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.URL)
+                    .disabled(visionState == .running)
+                Text("The AI server is mock-backend running on your Mac (npm start). The phone sends the photo there, and the Mac asks Gemini.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                #else
+                #endif
                 if visionState == .running {
                     HStack {
                         ProgressView()
-                        Text("Describing the photo on this Mac… this can take a few minutes.")
+                        Text(visionProgressText)
                             .font(.caption)
                         Spacer()
                         Button("Cancel", action: cancelVision)
@@ -288,7 +297,6 @@ struct ReviewView: View {
                         Label("Suggest a description with AI", systemImage: "sparkles")
                     }
                 }
-                #endif
             }
 
             if case .failed(let message) = visionState {
@@ -617,8 +625,38 @@ struct ReviewView: View {
             visionJob = nil
         }
         #else
-        _ = photo
-        visionState = .failed(VisionError.unavailableOnThisDevice.localizedDescription)
+        cancelVision()
+        let photoID = photo.id
+        let server = aiServer
+        let data = photo.data
+        visionState = .running
+        visionTask = Task {
+            do {
+                guard let jpeg = PhotoResizer.jpegForUpload(data) else {
+                    throw VisionError.failed("The photo could not be converted to JPEG.")
+                }
+                let text = try await AIDescriptionClient.describe(jpeg: jpeg, server: server)
+                guard self.photo?.id == photoID else { return }
+                aiSuggestion = text
+                visionState = .idle
+                if description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    description = text
+                }
+            } catch is CancellationError {
+                visionState = .idle
+            } catch {
+                guard self.photo?.id == photoID else { return }
+                visionState = .failed(error.localizedDescription)
+            }
+        }
+        #endif
+    }
+
+    private var visionProgressText: String {
+        #if os(macOS)
+        "Describing the photo on this Mac… this can take a few minutes."
+        #else
+        "Asking the AI server…"
         #endif
     }
 

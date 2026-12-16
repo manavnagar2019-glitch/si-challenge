@@ -54,7 +54,7 @@ open Spotted.xcodeproj
 
 1. Click the blue **Spotted** project ▸ target **Spotted** ▸ **Signing & Capabilities** ▸ **Team** ▸ your Apple ID (free is fine). If the bundle ID is taken, change `com.team2.spotit` to `com.yourname.spotit`.
 2. **Mac:** pick **My Mac** and press ▶. Choose a photo, confirm the location (or type one like `35.9606, -83.9207`), tap **Suggest a description with AI**, edit it, pick where it is, choose Anonymous, set **Send to ▸ Local mock on this Mac** and **Submit**.
-3. **iPhone:** plug it in, turn on Settings ▸ Privacy & Security ▸ **Developer Mode**, pick the iPhone in Xcode and press ▶. The first time, trust your Apple ID under Settings ▸ General ▸ VPN & Device Management. The iPhone sends to the hosted mock (needs internet), and the AI button only works on the Mac. With a free Apple ID, press ▶ again every 7 days.
+3. **iPhone:** plug it in, turn on Settings ▸ Privacy & Security ▸ **Developer Mode**, pick the iPhone in Xcode and press ▶. The first time, trust your Apple ID under Settings ▸ General ▸ VPN & Device Management. The iPhone sends reports to the hosted mock (needs internet). For the AI button on the iPhone, see **AI descriptions on iPhone** below. With a free Apple ID, press ▶ again every 7 days.
 
 Swift tests (no Xcode window needed):
 
@@ -91,6 +91,16 @@ curl -s -X POST http://127.0.0.1:3000/api/submit -H 'Content-Type: application/j
 ```
 
 Both answer `{"status":"received"}`.
+
+#### AI descriptions on iPhone (`POST /api/describe`)
+
+The iPhone can't run the Python helper, so it sends the photo to `mock-backend` on your Mac, which asks Gemini (same prompt and models as `vision/`). The key stays on the Mac: it's read from `GEMINI_API_KEY` or `vision/.env`.
+
+1. On the Mac: `cd mock-backend && npm start` (it listens on your Wi-Fi too).
+2. Find the Mac's name: System Settings ▸ General ▸ Sharing ▸ **Local hostname** (like `my-mac.local`).
+3. In the iPhone app, on the same Wi-Fi, take a photo, enter `my-mac.local:3000` as the **AI server**, and tap **Suggest a description with AI**. Allow **Local Network** when iOS asks.
+
+The hosted Railway mock doesn't have this route.
 
 ### Report schemas (`schemas/`, `tests/`)
 

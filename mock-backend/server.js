@@ -2,8 +2,11 @@ import { createServer as createHttpServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import schema from './graffiti-schema.json' with { type: 'json' };
 import litterSchema from './litter-schema.json' with { type: 'json' };
+import { describePhoto, validateDescribe, DescribeError } from './describe.js';
 
 const BODY_LIMIT = 64 * 1024;
+// Photos for /api/describe (base64 JPEG). The app shrinks them first.
+const DESCRIBE_BODY_LIMIT = 12 * 1024 * 1024;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const nonblank = value => typeof value === 'string' && value.trim().length > 0;
 const exactKeys = (value, keys) => object(value) && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
@@ -67,7 +70,11 @@ function validate(payload) {
   return null;
 }
 
-export function createServer() {
+/**
+ * options.describe: replaces describePhoto (tests use this so they never call Google).
+ */
+export function createServer(options = {}) {
+  const describe = options.describe ?? describePhoto;
   const server = createHttpServer({ maxHeaderSize: 8192 }, (req, res) => {
     let finished = false;
     let chunks = [];
@@ -91,15 +98,20 @@ export function createServer() {
     const reject = error => reply(400, { status: 'rejected', error });
     req.on('error', () => reject('Invalid request'));
     req.on('timeout', () => { reject('Request timed out'); });
-    if (req.url?.split('?')[0] !== '/api/submit') { reply(404, { status:'rejected', error:'Not found' }); return; }
+    const path = req.url?.split('?')[0];
+    if (path !== '/api/submit' && path !== '/api/describe') { reply(404, { status:'rejected', error:'Not found' }); return; }
+    const isDescribe = path === '/api/describe';
+    const limit = isDescribe ? DESCRIBE_BODY_LIMIT : BODY_LIMIT;
     if (req.method === 'OPTIONS') { reply(204,null); return; }
     if (req.method !== 'POST') { reply(405,{ status:'rejected', error:'Method not allowed' }); return; }
     if (!/^(?:application\/json|text\/plain)(?:\s*;\s*charset=utf-8)?\s*$/i.test(req.headers['content-type'] ?? '') || req.headers['content-encoding']) { reject('Unsupported payload format'); return; }
-    if (Number(req.headers['content-length']) > BODY_LIMIT) { reject('Body too large'); return; }
+    if (Number(req.headers['content-length']) > limit) { reject('Body too large'); return; }
+    // Gemini can take several seconds; keep the socket open while it works.
+    if (isDescribe) req.socket.setTimeout(90_000);
     req.on('data', chunk => {
       if (finished) return;
       size += chunk.length;
-      if (size > BODY_LIMIT) { reject('Body too large'); return; }
+      if (size > limit) { reject('Body too large'); return; }
       chunks.push(chunk);
     });
     req.on('end', () => {
@@ -108,6 +120,15 @@ export function createServer() {
       try { payload = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(Buffer.concat(chunks))); }
       catch { reject('Invalid JSON'); return; }
       chunks = [];
+      if (isDescribe) {
+        const problem = validateDescribe(payload);
+        if (problem) { reject(problem); return; }
+        describe(payload).then(
+          result => reply(200, { status: 'described', description: result.description, model: result.model }),
+          err => reply(err instanceof DescribeError ? err.status : 502, { status: 'failed', error: err instanceof DescribeError ? err.message : 'Description failed' })
+        );
+        return;
+      }
       const error = validate(payload);
       if (error) reject(error);
       else reply(200,{ status:'received' });
