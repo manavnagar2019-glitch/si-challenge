@@ -110,8 +110,13 @@ test('timeouts are bounded', () => withServer(async (port,server) => {
 test('production architecture only imports server HTTP and local schema: no outgoing client, logs, or writes', async () => {
   const source=await readFile(new URL('../server.js',import.meta.url),'utf8');
   const imports=[...source.matchAll(/from\s+['"]([^'"]+)/g)].map(m=>m[1]);
-  assert.deepEqual(imports.sort(),['./graffiti-schema.json','./litter-schema.json','node:http','node:url'].sort());
+  assert.deepEqual(imports.sort(),['./describe.js','./graffiti-schema.json','./litter-schema.json','node:http','node:url'].sort());
   assert.doesNotMatch(source,/\b(fetch|request|connect|writeFile|appendFile|console|eval|require)\s*[.(]/);
+  // /api/describe's only outgoing call is to Google's Gemini API; nothing is logged or written.
+  const describe=await readFile(new URL('../describe.js',import.meta.url),'utf8');
+  assert.deepEqual([...describe.matchAll(/from\s+['"]([^'"]+)/g)].map(m=>m[1]),['node:fs']);
+  assert.deepEqual([...describe.matchAll(/https?:\/\/[^'"`\s]+/g)].map(m=>m[0]),['https://generativelanguage.googleapis.com/v1beta/models/']);
+  assert.doesNotMatch(describe,/\b(writeFile|appendFile|console|eval|require)\s*[.(]/);
 });
 test('CLI honors PORT and 0.0.0.0; requests and contact generate no stdout/stderr', async () => {
   const reservation=net.createServer(); await new Promise(r=>reservation.listen(0,'127.0.0.1',r)); const port=reservation.address().port; await new Promise(r=>reservation.close(r));

@@ -207,6 +207,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Spot-it";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Spotted uses the camera to photograph graffiti for your report.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Spot-it sends your photo to the AI server on your Mac (mock-backend) to suggest a description.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "Spotted uses your location only when you tap Use my current location.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Spotted uses your location only when you tap Use my current location.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -249,6 +250,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Spot-it";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Spotted uses the camera to photograph graffiti for your report.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Spot-it sends your photo to the AI server on your Mac (mock-backend) to suggest a description.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "Spotted uses your location only when you tap Use my current location.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Spotted uses your location only when you tap Use my current location.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
