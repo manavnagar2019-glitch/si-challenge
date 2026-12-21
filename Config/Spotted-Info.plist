@@ -16,5 +16,9 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<!-- Filled from GEMINI_API_KEY in Config/Secrets.xcconfig (git-ignored).
+	     Empty means the iPhone asks the AI server on your Mac instead. -->
+	<key>SpotItGeminiAPIKey</key>
+	<string>$(GEMINI_API_KEY)</string>
 </dict>
 </plist>

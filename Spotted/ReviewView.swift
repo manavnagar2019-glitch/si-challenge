@@ -273,6 +273,7 @@ struct ReviewView: View {
                 #endif
 
                 #if os(iOS)
+                if GeminiDirectClient.bundledKey() == nil {
                 TextField("AI server, e.g. my-mac.local:3000", text: $aiServer)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -281,6 +282,7 @@ struct ReviewView: View {
                 Text("The AI server is mock-backend running on your Mac (npm start). The phone sends the photo there, and the Mac asks Gemini.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                }
                 #endif
                 if visionState == .running {
                     HStack {
@@ -635,7 +637,14 @@ struct ReviewView: View {
                 guard let jpeg = PhotoResizer.jpegForUpload(data) else {
                     throw VisionError.failed("The photo could not be converted to JPEG.")
                 }
-                let text = try await AIDescriptionClient.describe(jpeg: jpeg, server: server)
+                // A build with a Gemini key asks Gemini directly (works anywhere
+                // with internet); otherwise the phone asks mock-backend on the Mac.
+                let text: String
+                if let key = GeminiDirectClient.bundledKey() {
+                    text = try await GeminiDirectClient.describe(jpeg: jpeg, key: key)
+                } else {
+                    text = try await AIDescriptionClient.describe(jpeg: jpeg, server: server)
+                }
                 guard self.photo?.id == photoID else { return }
                 aiSuggestion = text
                 visionState = .idle
@@ -656,7 +665,7 @@ struct ReviewView: View {
         #if os(macOS)
         "Describing the photo on this Mac… this can take a few minutes."
         #else
-        "Asking the AI server…"
+        "Asking Gemini…"
         #endif
     }
 

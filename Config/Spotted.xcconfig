@@ -1,0 +1,12 @@
+// Spot-it build settings shared by Debug and Release.
+//
+// For AI descriptions on iPhone without a Mac, put your Gemini key in
+// Config/Secrets.xcconfig (git-ignored, never commit it):
+//
+//     GEMINI_API_KEY = your-key-here
+//
+// The key is copied into the app's Info.plist, so only install that build
+// on your own devices. Without it, the iPhone uses the AI server field
+// (mock-backend on your Mac) instead.
+GEMINI_API_KEY =
+#include? "Secrets.xcconfig"

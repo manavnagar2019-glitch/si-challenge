@@ -13,6 +13,7 @@
 /* Begin PBXFileReference section */
 		5B0D00000000000000000201 /* Spotted.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Spotted.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B0D00000000000000000202 /* Spotted-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Spotted-Info.plist"; sourceTree = "<group>"; };
+		5B0D00000000000000000203 /* Spotted.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Spotted.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -56,6 +57,7 @@
 			isa = PBXGroup;
 			children = (
 				5B0D00000000000000000202 /* Spotted-Info.plist */,
+				5B0D00000000000000000203 /* Spotted.xcconfig */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -194,6 +196,7 @@
 		};
 		5B0D00000000000000000C01 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5B0D00000000000000000203 /* Spotted.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -237,6 +240,7 @@
 		};
 		5B0D00000000000000000C02 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5B0D00000000000000000203 /* Spotted.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

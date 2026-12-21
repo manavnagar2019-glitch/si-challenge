@@ -9,3 +9,4 @@ __pycache__/
 node_modules/
 result.json
 .env
+Config/Secrets.xcconfig
