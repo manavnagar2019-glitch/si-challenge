@@ -176,7 +176,6 @@ public struct ReportDraft: Sendable {
 public enum ReportTranslationError: LocalizedError, Equatable {
     case descriptionRequired
     case locationUnconfirmed
-    case locationAddressRequired
     case invalidCoordinates
     case outsideCityLimits
     case invalidContact
@@ -185,7 +184,6 @@ public enum ReportTranslationError: LocalizedError, Equatable {
         switch self {
         case .descriptionRequired: "Enter a description."
         case .locationUnconfirmed: "Confirm the location before submitting."
-        case .locationAddressRequired: "Enter an address or location label before confirming."
         case .invalidCoordinates: "Enter valid longitude and latitude coordinates."
         case .outsideCityLimits: "This location is outside Knoxville city limits. Spot-it only takes reports inside the city."
         case .invalidContact: "Enter first and last name plus a valid email or telephone."
@@ -200,10 +198,9 @@ public enum ReportTranslator {
     ) -> Result<MappedReportPayload, ReportTranslationError> {
         let description = draft.description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !description.isEmpty else { return .failure(.descriptionRequired) }
-        let address = draft.locationAddress.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !address.isEmpty else { return .failure(.locationAddressRequired) }
+        // The address is optional: coordinates alone are enough to report.
         guard let currentLocation = location(
-            address: address,
+            address: draft.locationAddress,
             longitude: draft.longitude,
             latitude: draft.latitude
         ) else {
@@ -245,6 +242,7 @@ public enum ReportTranslator {
     }
 
     /// Parses typed coordinates into a confirmable snapshot, or nil if invalid.
+    /// The address may be empty.
     public static func location(
         address: String,
         longitude: String,
@@ -253,8 +251,7 @@ public enum ReportTranslator {
         let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let longitude = longitude.trimmingCharacters(in: .whitespacesAndNewlines)
         let latitude = latitude.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !address.isEmpty,
-              let x = Double(longitude),
+        guard let x = Double(longitude),
               let y = Double(latitude),
               x.isFinite, (-180...180).contains(x),
               y.isFinite, (-90...90).contains(y) else {

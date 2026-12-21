@@ -81,6 +81,16 @@ final class ReportTranslatorTests: XCTestCase {
         XCTAssertNil(payload.contact)
     }
 
+    func testCoordinatesAloneAreEnough() throws {
+        var draft = confirmedDraft()
+        draft.locationAddress = "   "
+        draft.reviewedLocation = ReportTranslator.location(
+            address: draft.locationAddress, longitude: draft.longitude, latitude: draft.latitude
+        )
+        XCTAssertNotNil(draft.reviewedLocation)
+        XCTAssertEqual(try encodedObject(draft), try encodedObject(confirmedDraft()))
+    }
+
     func testBlankDescriptionIsRejected() {
         var draft = confirmedDraft()
         draft.description = "  \n "

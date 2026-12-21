@@ -326,7 +326,7 @@ struct ReviewView: View {
 
     private var locationSection: some View {
         Section("Location") {
-            TextField("Street, address or landmark", text: $address)
+            TextField("Street, address or landmark (optional)", text: $address)
                 .onChange(of: address) {
                     reviewedLocation = nil
                     markDraftEdited()
@@ -387,13 +387,13 @@ struct ReviewView: View {
             .disabled(!canConfirmLocation)
 
             if let reviewedLocation {
-                Label("Confirmed: \(reviewedLocation.address)", systemImage: "checkmark.circle.fill")
+                Label("Confirmed: \(reviewedLocation.address.isEmpty ? "coordinates only" : reviewedLocation.address)", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.green)
                 Text("X \(reviewedLocation.coordinates.x), Y \(reviewedLocation.coordinates.y)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Enter or check the address and coordinates, then confirm them.")
+                Text("Check the coordinates (and the address, if you added one), then confirm them.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
